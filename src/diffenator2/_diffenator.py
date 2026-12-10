@@ -16,7 +16,7 @@ from diffenator2.shape import test_words, test_fonts
 from diffenator2 import jfont, THRESHOLD
 from diffenator2.html import diffenator_report
 import types
-import ast
+import json
 import sys
 
 
@@ -87,8 +87,9 @@ class DiffFonts:
 
 
 def main():
-    # Maybe json load/dump is better
-    args = types.SimpleNamespace(**ast.literal_eval(sys.argv[1]))
+    # The argument is the path of a JSON file which NinjaBuilder writes
+    with open(sys.argv[1], encoding="utf8") as doc:
+        args = types.SimpleNamespace(**json.load(doc))
 
     coords = string_coords_to_dict(args.coords)
 

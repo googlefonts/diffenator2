@@ -59,3 +59,25 @@ def test_re_filter_glyphs(fp, pattern, expected):
     from diffenator2.font import DFont
     font = DFont(fp)
     assert re_filter_characters(font, pattern) == expected
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        # Usual names do not change
+        ("Regular", "Regular"),
+        ("Extra Bold Italic", "Extra Bold Italic"),
+        ("Medium-ExtraBold", "Medium-ExtraBold"),
+        ("MavenPro[wght].subset-wght-400_0", "MavenPro[wght].subset-wght-400_0"),
+        # Path separators of each platform
+        ("../../Regular", ".._.._Regular"),
+        ("/tmp/Regular", "_tmp_Regular"),
+        ("..\\..\\Regular", ".._.._Regular"),
+        # Windows drive or stream
+        ("C:Regular", "C_Regular"),
+        # Control characters
+        ("Reg\x00ul\nar\x7f", "Reg_ul_ar_"),
+    ]
+)
+def test_safe_filename(name, expected):
+    from diffenator2.utils import safe_filename
+    assert safe_filename(name) == expected
