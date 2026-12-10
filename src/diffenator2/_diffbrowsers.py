@@ -7,7 +7,7 @@ from diffenator2.utils import re_filter_characters, resource_filename
 from glob import glob
 import os
 import sys
-import ast
+import json
 import types
 import tempfile
 import shutil
@@ -30,8 +30,9 @@ def _get_diffbrowser_templates(user_templates, out):
 
 
 def main():
-    # Maybe json load/dump is better
-    args = types.SimpleNamespace(**ast.literal_eval(sys.argv[1]))
+    # The argument is the path of a JSON file which NinjaBuilder writes
+    with open(sys.argv[1], encoding="utf8") as doc:
+        args = types.SimpleNamespace(**json.load(doc))
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         templates = _get_diffbrowser_templates(args.diffbrowsers_templates, tmp_dir)
