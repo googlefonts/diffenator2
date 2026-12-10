@@ -1,3 +1,4 @@
+import os
 import pytest
 from tests import *
 from diffenator2.html import CSSFontStyle
@@ -100,3 +101,33 @@ def test_build_index_page(pages, expected):
         with open(result, "r") as doc:
             res = doc.read()
             assert res == "".join(expected)
+
+
+@pytest.fixture
+def report_template(tmp_path):
+    template = tmp_path / "templates" / "diffbrowsers_text.html"
+    template.parent.mkdir()
+    template.write_text("<p>report</p>", encoding="utf8")
+    return str(template)
+
+
+def test_package_report_stays_in_dst(tmp_path, report_template):
+    """A style name with path separators must not move the report."""
+    from diffenator2.html import _package
+
+    dst = tmp_path / "out"
+    _package([report_template], str(dst), filter_styles="../../Regular")
+    assert os.listdir(dst) == [".._.._Regular-diffbrowsers_text.html"]
+    assert sorted(os.listdir(tmp_path)) == ["out", "templates"]
+
+
+def test_package_refuses_path_outside_dst(tmp_path, report_template, monkeypatch):
+    """The second check stops the report if the file name is not safe."""
+    from diffenator2 import html
+
+    monkeypatch.setattr(html, "safe_filename", lambda name: name)
+    dst = tmp_path / "out"
+    with pytest.raises(ValueError, match="is not in"):
+        html._package([report_template], str(dst), filter_styles="../Regular")
+    assert os.listdir(dst) == []
+    assert sorted(os.listdir(tmp_path)) == ["out", "templates"]

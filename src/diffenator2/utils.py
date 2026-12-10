@@ -37,6 +37,15 @@ def resource_filename(package: str, resource: str) -> str:
     return str(files(package).joinpath(resource))
 
 
+def safe_filename(name: str) -> str:
+    """Make name safe to use as a part of a file name.
+
+    Style names and axis tags come from the font, so do not trust them. The
+    result has no path separator, no ":" (a drive or a stream on Windows) and
+    no control character. Thus a file with this name stays in its directory."""
+    return re.sub(r"[/\\:\x00-\x1f\x7f]", "_", name)
+
+
 def dict_coords_to_string(coords: dict[str, float]) -> str:
     return ",".join(f"{k}={v}" for k, v in coords.items())
 

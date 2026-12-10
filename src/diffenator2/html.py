@@ -6,7 +6,12 @@ from fontTools.ttLib import TTFont
 import os
 import shutil
 from diffenator2.template_elements import CSSFontStyle, CSSFontFace
-from diffenator2.utils import font_sample_text, characters_in_string, GFTestData
+from diffenator2.utils import (
+    font_sample_text,
+    characters_in_string,
+    GFTestData,
+    safe_filename,
+)
 import re
 from pathlib import Path
 from diffenator2.shape import parse_wordlist
@@ -208,7 +213,12 @@ def _package(templates, dst, **kwargs):
             filename = kwargs.get("font_faces_new")[0].filename.replace("new-", "").strip().replace(" ", "_")[:-4]
             style = kwargs.get("font_styles_new")[0].stylename
             fp_prefix = f"{filename}-{style}"
+        # fp_prefix has style names, which come from the font
+        fp_prefix = safe_filename(fp_prefix)
         dst_doc = os.path.join(dst, f'{fp_prefix}-{os.path.basename(template_fp)}')
+        # A second check: the doc must be a file directly in dst
+        if os.path.dirname(os.path.abspath(dst_doc)) != os.path.abspath(dst):
+            raise ValueError(f"Cannot write {dst_doc}: it is not in {dst}")
         with open(dst_doc, "w", encoding="utf8") as out_file:
             out_file.write(doc)
 
