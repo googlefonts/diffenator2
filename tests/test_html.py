@@ -131,3 +131,26 @@ def test_package_refuses_path_outside_dst(tmp_path, report_template, monkeypatch
         html._package([report_template], str(dst), filter_styles="../Regular")
     assert os.listdir(dst) == []
     assert sorted(os.listdir(tmp_path)) == ["out", "templates"]
+
+
+def test_user_strings_follow_font_toggle(tmp_path):
+    from pathlib import Path
+    from diffenator2 import html
+    from diffenator2.template_elements import Word
+
+    template = Path(html.__file__).parent / "templates" / "diffbrowsers_user_strings.html"
+    html._package(
+        [str(template)],
+        str(tmp_path),
+        filter_styles="Regular",
+        font_styles_old=[CSSFontStyle("Test", "Regular", {}, "old")],
+        font_styles_new=[CSSFontStyle("Test", "Regular", {}, "new")],
+        include_ui=True,
+        user_strings=[Word("one", lang="en"), Word("twee", lang="nl")],
+        pt_size=20,
+    )
+    report = (tmp_path / f"Regular-{template.name}").read_text(encoding="utf8")
+    # The shared font toggle switches elements with the box-text class.
+    assert report.count('class="box-text old-Regular"') == 2
+    assert 'lang="en"' in report
+    assert 'lang="nl"' in report
