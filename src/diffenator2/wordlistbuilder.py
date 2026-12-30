@@ -1,9 +1,11 @@
 from __future__ import annotations
 import argparse
+import unicodedata
 import ahocorasick
 
 
 DEFAULT_NGRAM_SIZE = 4
+JOINERS = "\u200c\u200d"
 
 
 def all_ngrams(word, size=None):
@@ -13,8 +15,20 @@ def all_ngrams(word, size=None):
         yield word[i:i+size]
 
 
+def starts_with_mark(word: str) -> bool:
+    """True if the word has no base character for its first mark.
+
+    Shapers put a dotted circle in front of these. Leading joiners are
+    skipped, they don't act as a base."""
+    word = word.lstrip(JOINERS)
+    return bool(word) and unicodedata.category(word[0]).startswith("M")
+
+
 def maybe_add_word(bank, word, ngram_set, keep_chars: set[str]=None, size=None):
     if word in bank:
+      return False
+
+    if starts_with_mark(word):
       return False
 
     if keep_chars and not all(c in keep_chars for c in word):
